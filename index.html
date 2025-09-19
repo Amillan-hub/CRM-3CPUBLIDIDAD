@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3C Publicidad - CRM y Registro de Ventas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>3C Publicidad</h1>
+            <p>Sistema de CRM y Registro de Ventas</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-section="dashboard">
+                <span>📊</span> Dashboard
+            </button>
+            <button class="nav-btn" data-section="ventas">
+                <span>💰</span> Registro de Ventas
+            </button>
+            <button class="nav-btn" data-section="clientes">
+                <span>👥</span> Gestión de Clientes
+            </button>
+            <button class="nav-btn" data-section="reportes">
+                <span>📈</span> Reportes
+            </button>
+            <button class="nav-btn" data-section="configuracion">
+                <span>⚙️</span> Configuración
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <h2>Dashboard</h2>
+            
+            <!-- Metrics Cards -->
+            <div class="metrics-grid">
+                <div class="card metric-card">
+                    <h3>Ventas del Mes</h3>
+                    <div class="metric-value" id="ventasDelMes">$0</div>
+                    <div class="metric-label">Total en septiembre 2025</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Total de Clientes</h3>
+                    <div class="metric-value" id="totalClientes">0</div>
+                    <div class="metric-label">Clientes registrados</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Ventas Pendientes</h3>
+                    <div class="metric-value" id="ventasPendientes">0</div>
+                    <div class="metric-label">En producción</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Ventas Totales</h3>
+                    <div class="metric-value" id="ventasTotales">0</div>
+                    <div class="metric-label">Todas las ventas</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="card">
+                    <h3>Ventas por Servicio</h3>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="chartServicios"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Estados de Ventas</h3>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="chartEstados"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="card">
+                <h3>Últimas Ventas</h3>
+                <div class="table-container">
+                    <table class="table" id="ultimasVentas">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Servicio</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Registro de Ventas Section -->
+        <section id="ventas" class="section">
+            <div class="section-header">
+                <h2>Registro de Ventas</h2>
+                <button class="btn btn--primary" id="btnNuevaVenta">Nueva Venta</button>
+            </div>
+
+            <!-- Formulario Nueva Venta -->
+            <div class="card hidden" id="formNuevaVenta">
+                <div class="card__header">
+                    <h3>Registrar Nueva Venta</h3>
+                    <button class="btn btn--secondary" id="cancelarVenta">Cancelar</button>
+                </div>
+                <div class="card__body">
+                    <form id="ventaForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="fechaVenta">Fecha de Venta</label>
+                                <input type="date" id="fechaVenta" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="servicioVenta">Tipo de Servicio</label>
+                                <select id="servicioVenta" class="form-control" required>
+                                    <option value="">Seleccionar servicio...</option>
+                                    <option value="Publicidad Móvil">Publicidad Móvil</option>
+                                    <option value="Impresión y Producción">Impresión y Producción</option>
+                                    <option value="Marketing Digital">Marketing Digital</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Cliente</label>
+                            <div class="client-selector">
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="tipoCliente" value="existente" checked>
+                                        Cliente Existente
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="tipoCliente" value="nuevo">
+                                        Cliente Nuevo
+                                    </label>
+                                </div>
+                                
+                                <div id="clienteExistente" class="client-section">
+                                    <select id="selectCliente" class="form-control">
+                                        <option value="">Seleccionar cliente...</option>
+                                    </select>
+                                </div>
+
+                                <div id="clienteNuevo" class="client-section hidden">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label" for="nombreCliente">Nombre/Razón Social</label>
+                                            <input type="text" id="nombreCliente" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="contactoCliente">Persona de Contacto</label>
+                                            <input type="text" id="contactoCliente" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label" for="telefonoCliente">Teléfono</label>
+                                            <input type="tel" id="telefonoCliente" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="emailCliente">Email</label>
+                                            <input type="email" id="emailCliente" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label" for="direccionCliente">Dirección</label>
+                                            <input type="text" id="direccionCliente" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="tipoClienteSelect">Tipo de Cliente</label>
+                                            <select id="tipoClienteSelect" class="form-control">
+                                                <option value="Persona Física">Persona Física</option>
+                                                <option value="Persona Moral">Persona Moral</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="descripcionVenta">Descripción del Proyecto</label>
+                            <textarea id="descripcionVenta" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="montoVenta">Monto de la Venta</label>
+                                <input type="number" id="montoVenta" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="estadoVenta">Estado</label>
+                                <select id="estadoVenta" class="form-control" required>
+                                    <option value="Cotización">Cotización</option>
+                                    <option value="Confirmado">Confirmado</option>
+                                    <option value="En Producción">En Producción</option>
+                                    <option value="Entregado">Entregado</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="fechaEntrega">Fecha de Entrega Estimada</label>
+                                <input type="date" id="fechaEntrega" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="notasVenta">Notas Adicionales</label>
+                            <textarea id="notasVenta" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Guardar Venta</button>
+                            <button type="button" class="btn btn--secondary" id="cancelarVentaForm">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Ventas -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Lista de Ventas</h3>
+                    <div class="search-container">
+                        <input type="text" id="searchVentas" class="form-control" placeholder="Buscar ventas...">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="table" id="tablaVentas">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Servicio</th>
+                                    <th>Descripción</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gestión de Clientes Section -->
+        <section id="clientes" class="section">
+            <div class="section-header">
+                <h2>Gestión de Clientes</h2>
+                <button class="btn btn--primary" id="btnNuevoCliente">Nuevo Cliente</button>
+            </div>
+
+            <!-- Formulario Nuevo Cliente -->
+            <div class="card hidden" id="formNuevoCliente">
+                <div class="card__header">
+                    <h3 id="tituloFormCliente">Registrar Nuevo Cliente</h3>
+                    <button class="btn btn--secondary" id="cancelarCliente">Cancelar</button>
+                </div>
+                <div class="card__body">
+                    <form id="clienteForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="nombreClienteForm">Nombre/Razón Social</label>
+                                <input type="text" id="nombreClienteForm" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contactoClienteForm">Persona de Contacto</label>
+                                <input type="text" id="contactoClienteForm" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="telefonoClienteForm">Teléfono</label>
+                                <input type="tel" id="telefonoClienteForm" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="emailClienteForm">Email</label>
+                                <input type="email" id="emailClienteForm" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="direccionClienteForm">Dirección</label>
+                                <input type="text" id="direccionClienteForm" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="tipoClienteForm">Tipo de Cliente</label>
+                                <select id="tipoClienteForm" class="form-control" required>
+                                    <option value="Persona Física">Persona Física</option>
+                                    <option value="Persona Moral">Persona Moral</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Guardar Cliente</button>
+                            <button type="button" class="btn btn--secondary" id="cancelarClienteForm">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Clientes -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Lista de Clientes</h3>
+                    <div class="search-container">
+                        <input type="text" id="searchClientes" class="form-control" placeholder="Buscar clientes...">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="table" id="tablaClientes">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Contacto</th>
+                                    <th>Teléfono</th>
+                                    <th>Email</th>
+                                    <th>Tipo</th>
+                                    <th>Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reportes Section -->
+        <section id="reportes" class="section">
+            <h2>Reportes y Análisis</h2>
+            
+            <!-- Filtros -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Filtros de Reportes</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="filtroFechaInicio">Fecha Inicio</label>
+                            <input type="date" id="filtroFechaInicio" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="filtroFechaFin">Fecha Fin</label>
+                            <input type="date" id="filtroFechaFin" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="filtroServicio">Servicio</label>
+                            <select id="filtroServicio" class="form-control">
+                                <option value="">Todos los servicios</option>
+                                <option value="Publicidad Móvil">Publicidad Móvil</option>
+                                <option value="Impresión y Producción">Impresión y Producción</option>
+                                <option value="Marketing Digital">Marketing Digital</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn--primary" id="aplicarFiltros">Aplicar Filtros</button>
+                            <button class="btn btn--secondary" id="limpiarFiltros">Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen Financiero -->
+            <div class="card">
+                <h3>Resumen Financiero</h3>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-value" id="ingresosTotales">$0</div>
+                        <div class="metric-label">Ingresos Totales</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="ventasConfirmadas">0</div>
+                        <div class="metric-label">Ventas Confirmadas</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="ticketPromedio">$0</div>
+                        <div class="metric-label">Ticket Promedio</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVA SECCIÓN: Historial de Ventas Mensuales -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>📅 Historial de Ventas Mensuales</h3>
+                    <div class="metric-label">Evolución desde enero 2024</div>
+                </div>
+                <div class="card__body">
+                    <div class="historial-mensual-grid">
+                        <!-- Tabla de Datos Mensuales -->
+                        <div class="historial-tabla">
+                            <h4>Datos Mensuales Detallados</h4>
+                            <div class="table-container">
+                                <table class="table" id="tablaHistorialMensual">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes/Año</th>
+                                            <th>Total Ventas</th>
+                                            <th>Núm. Ventas</th>
+                                            <th>Promedio</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Gráfico de Evolución -->
+                        <div class="historial-grafico">
+                            <h4>Evolución Mensual</h4>
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="chartHistorialMensual"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Reportes -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Ventas Detalladas</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="table" id="tablaReportes">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Servicio</th>
+                                    <th>Descripción</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Venta</th>
+                                    <th>Fecha Entrega</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Clientes -->
+            <div class="card">
+                <h3>Clientes Más Frecuentes</h3>
+                <div class="table-container">
+                    <table class="table" id="topClientes">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Total Ventas</th>
+                                <th>Monto Total</th>
+                                <th>Última Venta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuración Section -->
+        <section id="configuracion" class="section">
+            <h2>Configuración</h2>
+            
+            <!-- Información de la Empresa -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Información de la Empresa</h3>
+                </div>
+                <div class="card__body">
+                    <div class="company-info">
+                        <h4>3C Publicidad</h4>
+                        <p><strong>Descripción:</strong> Casa integral de comunicación visual y marketing que combina medios exteriores móviles, impresión profesional y marketing digital para que tu marca gane visibilidad real y ventas.</p>
+                        <p><strong>Ubicación:</strong> Querétaro y alrededores</p>
+                        
+                        <h5>Servicios:</h5>
+                        <ul>
+                            <li><strong>Publicidad Móvil:</strong> Vallas móviles que recorren zonas clave de la ciudad y caravanas con paradas estratégicas</li>
+                            <li><strong>Impresión y Producción:</strong> Gran formato y acabados profesionales (lonas, vinil, microperforado, textiles)</li>
+                            <li><strong>Marketing Digital:</strong> Gestión profesional de redes sociales, desarrollo de sitios web, contenido de marca</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estados de Venta -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Estados de Venta</h3>
+                </div>
+                <div class="card__body">
+                    <div class="status-grid">
+                        <div class="status status--warning">Cotización</div>
+                        <div class="status status--info">Confirmado</div>
+                        <div class="status status--warning">En Producción</div>
+                        <div class="status status--success">Entregado</div>
+                        <div class="status status--error">Cancelado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas del Sistema -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Estadísticas del Sistema</h3>
+                </div>
+                <div class="card__body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalClientesConfig">0</div>
+                            <div class="stat-label">Total de Clientes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalVentasConfig">0</div>
+                            <div class="stat-label">Total de Ventas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="ingresosTotalesConfig">$0</div>
+                            <div class="stat-label">Ingresos Totales</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="fechaUltimaVenta">-</div>
+                            <div class="stat-label">Última Venta</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instrucciones para GitHub -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>🚀 Cómo Subir a GitHub</h3>
+                </div>
+                <div class="card__body">
+                    <div class="github-instructions">
+                        <h5>Pasos para subir esta aplicación a GitHub:</h5>
+                        <ol>
+                            <li><strong>Crear cuenta en GitHub:</strong> Ve a <a href="https://github.com" target="_blank">github.com</a> y crea una cuenta gratuita</li>
+                            <li><strong>Crear nuevo repositorio:</strong> Haz clic en "New repository" y dale un nombre como "3c-publicidad-crm"</li>
+                            <li><strong>Descargar los archivos:</strong> Guarda estos 3 archivos: index.html, style.css, app.js</li>
+                            <li><strong>Subir archivos:</strong> En tu repositorio, haz clic en "uploading an existing file" y sube los 3 archivos</li>
+                            <li><strong>Activar GitHub Pages:</strong> Ve a Settings > Pages > Source: "Deploy from a branch" > Branch: "main" > Save</li>
+                            <li><strong>Acceder a tu sitio:</strong> Tu aplicación estará disponible en: https://tuusuario.github.io/3c-publicidad-crm</li>
+                        </ol>
+                        
+                        <div class="github-benefits">
+                            <h6>Beneficios de usar GitHub:</h6>
+                            <ul>
+                                <li>✅ Hosting gratuito y seguro</li>
+                                <li>✅ URL personalizada para tu aplicación</li>
+                                <li>✅ Control de versiones (historial de cambios)</li>
+                                <li>✅ Acceso desde cualquier dispositivo</li>
+                                <li>✅ Respaldos automáticos</li>
+                                <li>✅ Fácil actualización y mantenimiento</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Confirmación -->
+    <div class="modal hidden" id="confirmModal">
+        <div class="modal-content">
+            <h3 id="confirmTitle">Confirmar Acción</h3>
+            <p id="confirmMessage">¿Estás seguro de que deseas realizar esta acción?</p>
+            <div class="modal-actions">
+                <button class="btn btn--primary" id="confirmYes">Sí</button>
+                <button class="btn btn--secondary" id="confirmNo">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
